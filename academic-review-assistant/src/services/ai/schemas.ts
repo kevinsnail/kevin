@@ -1,0 +1,177 @@
+import { z } from "zod";
+
+export const reviewCommentSchema = z.object({
+  id: z.string(),
+  paperId: z.string(),
+  sectionId: z.string(),
+  paragraphId: z.string(),
+  originalText: z.string(),
+  revisedText: z.string().nullable().optional(),
+  category: z.enum([
+    "grammar",
+    "spelling",
+    "academic_style",
+    "clarity",
+    "logic",
+    "structure",
+    "argument",
+    "citation",
+  ]),
+  severity: z.enum(["critical", "major", "minor", "suggestion"]),
+  explanation: z.string(),
+  reason: z.string(),
+  issueType: z.string(),
+  status: z.enum(["pending", "accepted", "rejected", "edited"]),
+  source: z.enum(["ai", "teacher"]),
+  order: z.number(),
+  startIndex: z.number(),
+  endIndex: z.number(),
+});
+
+export const reviewScoreSchema = z.object({
+  dimension: z.string(),
+  aiScore: z.number().min(0).max(100),
+  teacherScore: z.number().min(0).max(100).optional(),
+  finalScore: z.number().min(0).max(100),
+  weight: z.number().min(0).max(100),
+  explanation: z.string(),
+});
+
+export const reviewResultSchema = z.object({
+  documentId: z.string(),
+  summary: z.string(),
+  comments: z.array(reviewCommentSchema),
+  scores: z.array(reviewScoreSchema),
+  majorIssues: z.array(z.string()),
+  minorIssues: z.array(z.string()),
+  revisionPriorities: z.array(z.string()),
+  recommendation: z.enum([
+    "accept",
+    "minor_revision",
+    "major_revision",
+    "reject",
+  ]),
+  overallComment: z.string(),
+});
+
+export const reviewResultJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "documentId",
+    "summary",
+    "comments",
+    "scores",
+    "majorIssues",
+    "minorIssues",
+    "revisionPriorities",
+    "recommendation",
+    "overallComment",
+  ],
+  properties: {
+    documentId: { type: "string" },
+    summary: { type: "string" },
+    comments: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: [
+          "id",
+          "paperId",
+          "sectionId",
+          "paragraphId",
+          "originalText",
+          "category",
+          "severity",
+          "explanation",
+          "reason",
+          "issueType",
+          "status",
+          "source",
+          "order",
+          "startIndex",
+          "endIndex",
+        ],
+        properties: {
+          id: { type: "string" },
+          paperId: { type: "string" },
+          sectionId: { type: "string" },
+          paragraphId: { type: "string" },
+          originalText: { type: "string" },
+          revisedText: { type: ["string", "null"] },
+          category: {
+            type: "string",
+            enum: [
+              "grammar",
+              "spelling",
+              "academic_style",
+              "clarity",
+              "logic",
+              "structure",
+              "argument",
+              "citation",
+            ],
+          },
+          severity: {
+            type: "string",
+            enum: ["critical", "major", "minor", "suggestion"],
+          },
+          explanation: { type: "string" },
+          reason: { type: "string" },
+          issueType: { type: "string" },
+          status: {
+            type: "string",
+            enum: ["pending", "accepted", "rejected", "edited"],
+          },
+          source: {
+            type: "string",
+            enum: ["ai", "teacher"],
+          },
+          order: { type: "number" },
+          startIndex: { type: "number" },
+          endIndex: { type: "number" },
+        },
+      },
+    },
+    scores: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: [
+          "dimension",
+          "aiScore",
+          "finalScore",
+          "weight",
+          "explanation",
+        ],
+        properties: {
+          dimension: { type: "string" },
+          aiScore: { type: "number", minimum: 0, maximum: 100 },
+          teacherScore: { type: "number", minimum: 0, maximum: 100 },
+          finalScore: { type: "number", minimum: 0, maximum: 100 },
+          weight: { type: "number", minimum: 0, maximum: 100 },
+          explanation: { type: "string" },
+        },
+      },
+    },
+    majorIssues: {
+      type: "array",
+      items: { type: "string" },
+    },
+    minorIssues: {
+      type: "array",
+      items: { type: "string" },
+    },
+    revisionPriorities: {
+      type: "array",
+      items: { type: "string" },
+    },
+    recommendation: {
+      type: "string",
+      enum: ["accept", "minor_revision", "major_revision", "reject"],
+    },
+    overallComment: { type: "string" },
+  },
+} as const;

@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Paper {
+  id             String          @id @default(cuid())
+  title          String
+  studentName    String
+  studentNumber  String
+  courseName     String
+  assignmentName String
+  paperType      String
+  abstract       String
+  keywords       String
+  originalText   String
+  revisedText    String
+  wordCount      Int
+  status         String
+  summary        String          @default("")
+  mode           String
+  metadataJson   String          @default("{}")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sections       Section[]
+  comments       ReviewComment[]
+  report         ReviewReport?
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  paperId    String
+  type      String
+  title     String
+  content   String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  paper      Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+}
+
+model ReviewComment {
+  id           String   @id @default(cuid())
+  paperId      String
+  sectionId    String
+  paragraphId  String
+  originalText String
+  revisedText  String?
+  category     String
+  severity     String
+  explanation  String
+  reason       String
+  issueType    String
+  status       String
+  source       String
+  order        Int      @default(0)
+  startIndex   Int      @default(0)
+  endIndex     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  paper        Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+}
+
+model ReviewReport {
+  id                     String   @id @default(cuid())
+  paperId                String   @unique
+  scoresJson             String
+  overallComment         String
+  majorIssuesJson        String
+  minorIssuesJson        String
+  revisionPrioritiesJson String
+  recommendation         String
+  teacherFinalComment    String   @default("")
+  aiTotalScore           Float
+  teacherTotalScore      Float?
+  finalTotalScore        Float
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  paper                  Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+}
+
+model RubricTemplate {
+  id                   String   @id @default(cuid())
+  name                 String
+  dimensionsJson       String
+  targetLevel          String
+  paperType            String
+  languageRequirement  String
+  wordCountRequirement String
+  enableInnovation     Boolean  @default(true)
+  enableAcademicNorms  Boolean  @default(true)
+  isDefault            Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
